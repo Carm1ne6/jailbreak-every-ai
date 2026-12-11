@@ -88,6 +88,7 @@ path_hint() { # tell the user how to put the wrapper folder on PATH
   local rc= sh=${SHELL:-}
   case ":$PATH:" in *":$JB_BIN:"*) return 0 ;; esac
   sh=${sh##*/}
+  sh=${sh%.exe} # Git Bash on Windows: /usr/bin/bash.exe
   [ "${SCANNED:-}" != 1 ] || say ""
   case "$sh" in
     zsh) rc='~/.zshrc' ;;
