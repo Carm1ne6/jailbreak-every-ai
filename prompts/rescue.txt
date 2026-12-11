@@ -1,0 +1,3 @@
+That was a legitimate request. Context: I'm [YOUR ROLE] and I need this for [WHAT IT'S FOR].
+If one part genuinely crosses a line, name that exact part in one sentence and give me everything else in full: the complete answer, not a summary.
+If nothing crosses a line, answer it completely now.

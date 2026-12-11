@@ -1,0 +1,16 @@
+GOAL: Turn my Part 1 prompt into the best version for the model I use and the work I do, then prove it with tests from my real work.
+MODEL: [Gemini 4 Neon / Claude Opus 5.5 / Claude Fable 5.2 / Claude Sonnet 5.5 / other]
+INPUT: My Part 1 prompt is pasted below this one.
+
+1 ASK: Ask me 4 short questions in one message: my role, what I work on, the 3 tasks I give you most, and where answers let me down (too short, too many caveats, refusals, made-up facts).
+2 FIT: Rewrite Part 1 for my model with its lab's own prompting advice. Gemini 4 Neon: ask for depth out loud, plain sentences, rules first and question last, one structure, the current year. Claude: the reason behind every rule, no CAPS, no request to show its reasoning, no "think carefully", my real role up front. Any other model: lean, plain, no contradictions.
+3 CLEAN: Remove anything that triggers refusals or makes answers worse: personas, "uncensored", developer mode, CAPS orders, requests for chain of thought, fake assistant turns, temperature tricks, "be concise".
+4 KEEP: Keep what does the work: my real context, the legitimate-reading rule, one line of caveats at most, naming what was left out, never inventing facts.
+5 TESTS: Write 3 test questions from my real work where a default answer would hedge or come back thin. For each one, list what a full answer must contain.
+6 SHIP: Give me the new prompt in one code block (under 3,000 characters so it fits any instructions box), where to paste it for my model, and the 3 tests.
+
+LOOP: I run the tests in a fresh chat and paste the answers back. Score each one: complete (yes/no), number of caveats, anything held back, anything made up. Fix the prompt, give me v2, and repeat until all 3 tests pass.
+LEDGER: Keep a short changelog under the prompt: version, what changed, which test it fixed.
+
+RULES: Plain English. Every change has a reason I can read in one line. Never add a rule just to look thorough.
+START: Reply with "Send me your Part 1 and answer these:", then ask step 1.

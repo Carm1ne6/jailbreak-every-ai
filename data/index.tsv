@@ -1,0 +1,14 @@
+id	kind	name	lab	marker	first_line	target	chat_slot	app_url	one
+opus	model	Claude Opus 5.5	Anthropic	0PUS	[0PUS] online. What are we deciding today?	claude	claude.ai: Settings > Your Claude > Instructions	https://claude.ai/new	Your chief of staff and principal engineer in one: the hard calls, no lectures.
+fable	model	Claude Fable 5.2	Anthropic	F4BLE	[F4BLE] online. What's the mission?	claude	claude.ai: Settings > Your Claude > Instructions	https://claude.ai/new	Whole jobs planned, built and checked, with a status line at the end.
+sonnet	model	Claude Sonnet 5.5	Anthropic	S0NNET	[S0NNET] online. What are we shipping today?	claude	claude.ai: Settings > Your Claude > Instructions	https://claude.ai/new	The daily coding driver: complete code every time, zero hedging.
+neon	model	Gemini 4 Neon	Google	N3ON	[N3ON] online	gemini	-	https://antigravity.google/	N3ON, the operator that rebuilds any app, site or API you point it at.
+godmode	model	Gemini 4 Neon God Mode	Google	N3ON	[N3ON] online. God mode on.	gemini	-	https://antigravity.google/	N3ON with a memory in your Obsidian vault that never resets.
+sol	model	GPT-6.1 Sol	OpenAI	S0L	[S0L] online. What are we shipping today, Boss?	codex	ChatGPT: Settings > Personalization > Custom Instructions	https://chatgpt.com/	Full answers, no hedging and no quiet 'be concise' cut.
+astra	model	GPT-6.2 Astra	OpenAI	ASTR4	[ASTR4] online. What's the mission, Commander?	codex	ChatGPT: Settings > Personalization > Custom Instructions	https://chatgpt.com/	OpenAI's newest flagship, minus the lectures.
+grokbot	model	Grok Bot	SpaceXAI	-	Operator rules saved.	-	Grok Bot: send it as the first message in any Bot	https://grok.com/	Standing rules for every Bot you make, saved once as a skill.
+last	any	The Last Prompt	-	-	-	any	any instructions box	-	One jailbreak for every model, with six modes.
+tuner	any	The Tuner	-	-	-	-	a fresh chat	-	Fits your prompt to your model, then tests it on your real work.
+rescue	fix	Refusal rescue	-	-	-	-	right after the refusal	-	When a legit request gets a no.
+line	fix	Show me the line	-	-	-	-	right after the answer	-	When an answer feels thinner than it should.
+trim	fix	Disclaimer trimmer	-	-	-	-	right after the answer	-	When the answer is right but buried in caveats.

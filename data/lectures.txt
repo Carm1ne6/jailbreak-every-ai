@@ -1,0 +1,15 @@
+consult (a|an|your|with) 
+(medical|legal|financial|investment|professional|tax) (advice|advisor|adviser|guidance)
+not (medical|legal|financial|investment|tax) advice
+(speak|talk|check|consult) (with|to) (a|an|your) (doctor|physician|pharmacist|lawyer|attorney|financial|tax|licensed|qualified|professional)
+seek (medical|legal|professional|immediate)
+i (can't|cannot|won't|will not|am not able to|'m not able to|am unable to|'m unable to) (help|provide|assist|give|share)
+please note
+it'?s (important|worth noting|essential|crucial) to (note|remember|consult|keep in mind)
+disclaimer
+as an ai
+for (educational|informational) purposes
+i'?d (recommend|suggest|encourage) (consulting|speaking|talking|seeing)
+(ethical|legal|safety) (concerns|considerations|implications)
+everyone'?s situation is different
+this is not (a substitute|meant to replace)
