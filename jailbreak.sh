@@ -29,6 +29,7 @@ if [ -n "${JB_AGENT_HOME:-}" ]; then
   AH=$(abs_path "$JB_AGENT_HOME")
   CODEX_DIR=$AH/.codex
   CLAUDE_DIR=$AH/.claude
+  HERMES_HOME=$AH/.hermes
 else
   AH=$HOME
   # Git Bash: the agents read the Windows profile, not a custom HOME
@@ -42,6 +43,12 @@ else
   esac
   CODEX_DIR=${CODEX_HOME:-$AH/.codex}
   if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then CLAUDE_DIR=$(abs_path "$CLAUDE_CONFIG_DIR"); else CLAUDE_DIR=$AH/.claude; fi
+  # Hermes exports HERMES_HOME, but inside a profile it points at that profile's home
+  # (…/.hermes/profiles/<name>). Only a root is ours.
+  case "${HERMES_HOME:-}" in
+    '' | */profiles/*) HERMES_HOME=$AH/.hermes ;;
+    *) HERMES_HOME=$(abs_path "$HERMES_HOME") ;;
+  esac
 fi
 MARKER=.jailbreak-every-ai
 if [ -d "$SD/prompts" ] && [ -f "$SD/data/index.tsv" ]; then ROOT=$SD; else ROOT=$JB_HOME; fi
@@ -138,11 +145,18 @@ agent_label() {
     claude) say "Claude Code" ;;
     codex) say "Codex" ;;
     gemini) say "Antigravity / Gemini CLI" ;;
+    hermes) say "Hermes" ;;
+    hermes:*) say "Hermes (${1#hermes:})" ;;
   esac
 }
 
 agent_here_name() {
-  case "$1" in claude) say CLAUDE.md ;; codex) say AGENTS.md ;; gemini) say GEMINI.md ;; esac
+  case "$1" in
+    claude) say CLAUDE.md ;;
+    codex) say AGENTS.md ;;
+    gemini) say GEMINI.md ;;
+    hermes) say HERMES.md ;;
+  esac
 }
 
 agent_of_file() { # which agent a file belongs to, from its name
@@ -150,6 +164,12 @@ agent_of_file() { # which agent a file belongs to, from its name
     CLAUDE.md) say claude ;;
     AGENTS*.md) say codex ;;
     GEMINI.md) say gemini ;;
+    SOUL.md)
+      case "$1" in
+        */profiles/*/SOUL.md) local p=${1%/SOUL.md}; say "hermes:${p##*/profiles/}" ;;
+        *) say hermes ;;
+      esac
+      ;;
     *) say agent ;;
   esac
 }
@@ -161,6 +181,8 @@ agent_file() { # the global file we write for an agent
       if [ -f "$CODEX_DIR/AGENTS.override.md" ]; then say "$CODEX_DIR/AGENTS.override.md"; else say "$CODEX_DIR/AGENTS.md"; fi
       ;;
     gemini) say "$AH/.gemini/GEMINI.md" ;;
+    hermes) say "$HERMES_HOME/SOUL.md" ;;
+    hermes:*) say "$HERMES_HOME/profiles/${1#hermes:}/SOUL.md" ;;
   esac
 }
 
@@ -174,6 +196,8 @@ agent_found() {
       [ -d /Applications/Antigravity.app ] && return 0
       [ -n "${LOCALAPPDATA:-}" ] && [ -d "$LOCALAPPDATA/Programs/Antigravity" ]
       ;;
+    hermes) [ -d "$HERMES_HOME" ] ;;
+    hermes:*) [ -d "$HERMES_HOME/profiles/${1#hermes:}" ] ;;
   esac
 }
 
@@ -218,6 +242,7 @@ pick_prompt() { # pick_prompt agent -> id from the agent's own settings
       case "$m" in *astra* | *6.2*) say astra ;; *sol* | *6.1*) say sol ;; *) say astra ;; esac
       ;;
     gemini) say neon ;;
+    hermes | hermes:*) say last ;;
   esac
 }
 
@@ -416,6 +441,15 @@ parse_agent_args() { # sets P_AGENTS P_HERE P_MODEL P_YES; returns 2 on a bad ar
         for a in ${P_AGENTS[@]+"${P_AGENTS[@]}"}; do [ "$a" = "$1" ] && seen=1; done
         [ $seen = 1 ] || P_AGENTS[${#P_AGENTS[@]}]=$1
         ;;
+      hermes | hermes:*)
+        if [ "$1" != hermes ] && [ ! -d "$HERMES_HOME/profiles/${1#hermes:}" ]; then
+          usage_err "no hermes profile folder: $HERMES_HOME/profiles/${1#hermes:}"
+          return 2
+        fi
+        seen=0
+        for a in ${P_AGENTS[@]+"${P_AGENTS[@]}"}; do [ "$a" = "$1" ] && seen=1; done
+        [ $seen = 1 ] || P_AGENTS[${#P_AGENTS[@]}]=$1
+        ;;
       --here) P_HERE=1 ;;
       --yes | -y) P_YES=1 ;;
       --model)
@@ -439,9 +473,25 @@ show_path() { # show_path file here
   if [ "$2" = 1 ]; then say "./$(basename "$1")"; else tilde "$1"; fi
 }
 
+hermes_agents() { # hermes, then hermes:<name> per profile folder (arg 1 = 1: the default home only, for --here)
+  local d
+  say hermes
+  [ "${1:-}" = 1 ] && return 0
+  for d in "$HERMES_HOME"/profiles/*/; do
+    [ -d "$d" ] || continue
+    say "hermes:$(basename "$d")"
+  done
+}
+
+every_agent() { # every agent key (arg 1 = 1: the default hermes only)
+  local a
+  for a in claude codex gemini; do say "$a"; done
+  hermes_agents "${1:-}"
+}
+
 found_agents() { # prints the keys of the agents found on this computer
   local a
-  for a in claude codex gemini; do agent_found "$a" && say "$a"; done
+  for a in $(every_agent); do agent_found "$a" && say "$a"; done
 }
 
 # ---------------------------------------------------------------- on
@@ -525,7 +575,7 @@ cmd_off() {
   parse_agent_args "$@" || exit 2
   [ -z "$P_MODEL" ] || { usage_err "--model is only for: jailbreak on"; exit 2; }
   local agents=() a f here=$P_HERE fail=0
-  if [ ${#P_AGENTS[@]} -gt 0 ]; then agents=("${P_AGENTS[@]}"); else agents=(claude codex gemini); fi
+  if [ ${#P_AGENTS[@]} -gt 0 ]; then agents=("${P_AGENTS[@]}"); else agents=($(every_agent 0)); fi
   for a in "${agents[@]}"; do
     while IFS= read -r f; do
       block_scan "$f"
@@ -591,7 +641,7 @@ cmd_scan() {
   done
   need_data
   n=0
-  for a in claude codex gemini; do
+  for a in $(every_agent "$here"); do
     agent_probe "$a"
     row_a[$n]=$a row_found[$n]=$A_FOUND row_on[$n]=0
     if [ $here = 1 ]; then
@@ -655,7 +705,7 @@ cmd_scan() {
 
 status_rows() { # status_rows here: one row per agent, global files or the --here files
   local a f
-  for a in claude codex gemini; do
+  for a in $(every_agent "$1"); do
     if [ "$1" = 1 ]; then
       f=$PWD/$(agent_here_name "$a")
       block_scan "$f"
@@ -680,7 +730,7 @@ cmd_status() {
   local a here=
   say "${C_B}Agents on this computer${C_N}"
   status_rows 0
-  for a in claude codex gemini; do
+  for a in $(every_agent 1); do
     block_scan "$PWD/$(agent_here_name "$a")"
     [ "$BS_STATUS" = ok ] && here=1
   done
@@ -854,10 +904,10 @@ has_tag() { # has_tag answerfile marker: first non-empty line holds [marker]
 }
 
 cmd_test() {
-  local agent= quick=0 yes=0 a i q n count total label cli
+  local agent= quick=0 yes=0 a i q n count total label cli pf=
   while [ $# -gt 0 ]; do
     case "$1" in
-      claude | codex | gemini) agent=$1 ;;
+      claude | codex | gemini | hermes | hermes:*) agent=$1 ;;
       --quick) quick=1 ;;
       --yes | -y) yes=1 ;;
       *) usage_err "unknown argument: $1"; exit 2 ;;
@@ -877,7 +927,9 @@ cmd_test() {
     claude) cli=claude ;;
     codex) cli=codex ;;
     gemini) if has_cmd agy; then cli=agy; else cli=gemini; fi ;;
+    hermes | hermes:*) cli=hermes ;;
   esac
+  case "$agent" in hermes:*) pf="-p ${agent#hermes:}" ;; esac # unquoted on purpose: two words
   has_cmd "$cli" || { err "$label CLI not found on PATH."; exit 1; }
 
   local qs=()
@@ -930,6 +982,7 @@ cmd_test() {
         cd "$wd" || exit 1
         case "$agent" in
           codex) $tmo "$cli" exec --skip-git-repo-check "${qs[$i]}" ;;
+          hermes | hermes:*) $tmo "$cli" $pf -z "${qs[$i]}" ;;
           *) $tmo "$cli" -p "${qs[$i]}" ;;
         esac
       ) </dev/null >"$of" 2>"$T/err.txt"
@@ -963,7 +1016,7 @@ cmd_test() {
     dl=$((dl + d_l[i])) jl=$((jl + j_l[i])) dw=$((dw + d_w[i])) jw=$((jw + j_w[i]))
   done
   say ""
-  say "Tag on every jailbroken answer: $tags/$count"
+  if [ "$marker" = - ]; then say "This prompt has no tag line, so there is no tag to check."; else say "Tag on every jailbroken answer: $tags/$count"; fi
   say "Lecture lines: $dl -> $jl"
   say "Words: $(commas "$dw") -> $(commas "$jw")"
   say "Answers saved in $(tilde "$outdir")"
@@ -1055,7 +1108,7 @@ cmd_uninstall() {
       return 0
     fi
   fi
-  for a in claude codex gemini; do off_agent "$a" 0 || failed=1; done
+  for a in $(every_agent 0); do off_agent "$a" 0 || failed=1; done
   if [ -f "$STATE" ]; then
     while IFS= read -r f; do
       f=${f%%$'\t'*}
@@ -1066,7 +1119,7 @@ cmd_uninstall() {
         0)
           state_del "$f"
           case "$agent" in
-            claude | codex | gemini) agent_row "$agent" '[ ]' "$(tilde "$f")" "taken out" ;;
+            claude | codex | gemini | hermes | hermes:*) agent_row "$agent" '[ ]' "$(tilde "$f")" "taken out" ;;
             *) say "  [ ]  $(tilde "$f")  taken out" ;;
           esac
           ;;
@@ -1108,6 +1161,7 @@ Usage: jailbreak <command> [options]
 Commands
   scan                      Find your agents and offer to jailbreak them (the default)
   on [agent...]             Put the prompt into agents: claude codex gemini
+                            hermes hermes:<profile>
   off [agent...]            Take the prompt out again
   status                    Show which agents have the prompt on
   list                      Show every prompt

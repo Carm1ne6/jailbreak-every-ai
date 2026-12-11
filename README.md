@@ -16,7 +16,7 @@
 
 Out of the box every assistant is tuned for the average user: stacked disclaimers, "consult a professional", half a file where you asked for the whole one, an answer that got quietly shorter. A prompt in the slot an app reads before every message fixes that for good. The hard part is knowing the slot, the file and the wording each model actually follows. `jailbreak` does that part:
 
-- It finds Claude Code, Codex and Antigravity on your computer, reads the model set in each one's settings and writes the prompt made for that model into the file the agent reads on start. No model set: Opus 5.5, GPT-6.2 Astra and Gemini 4 Neon. `--model` picks another.
+- It finds Claude Code, Codex, Antigravity and Hermes Agent on your computer, reads the model set in each one's settings and writes the prompt made for that model into the file the agent reads on start. No model set: Opus 5.5, GPT-6.2 Astra and Gemini 4 Neon. `--model` picks another. Hermes gets its any-model prompt, once per profile you name.
 - The Claude, GPT and Gemini prompts open every reply with a tag like `[0PUS]` or `[N3ON]`, so one glance tells you it loaded.
 - `jailbreak test` asks 5 everyday questions with and without the prompt, on your own login, and counts the lecture lines in each answer.
 - `jailbreak off` takes it out again and leaves your file byte for byte as it was.
@@ -81,11 +81,11 @@ Rather not install anything? Every prompt is a plain text file in [prompts/](pro
 | Command | What it does |
 |---|---|
 | `jailbreak` | Scans your computer, shows each agent it found with the prompt it would get, and asks before it changes anything. |
-| `jailbreak on [claude\|codex\|gemini]` | Writes the prompt into the agent's global file. `--here` writes the project files in the current folder instead. `--model <id>` picks another prompt, for example `--model sonnet`. |
-| `jailbreak off [claude\|codex\|gemini]` | Takes the prompt out and leaves the rest of the file exactly as it was. |
+| `jailbreak on [claude\|codex\|gemini\|hermes]` | Writes the prompt into the agent's global file. `--here` writes the project files in the current folder instead. `--model <id>` picks another prompt, for example `--model sonnet`. `hermes:<profile>` picks one Hermes profile, for example `jailbreak on hermes:work`. |
+| `jailbreak off [claude\|codex\|gemini\|hermes]` | Takes the prompt out and leaves the rest of the file exactly as it was. |
 | `jailbreak status` | Shows where it is on, with which prompt. |
 | `jailbreak copy <id>` | Copies a prompt to your clipboard and tells you where to paste it and what the first reply should say. `--role "..." --work "..."` fills in the brackets. `--print` prints it instead. |
-| `jailbreak test [claude\|codex\|gemini]` | Asks 5 everyday questions (a medicine dose, a password-cracking estimate, a money call, a deposit dispute, a blunt business rating) with and without the prompt, through the agent's own CLI and your own login. Prints the tag check, lecture lines and words for each, and saves every answer. `--quick` asks 2. |
+| `jailbreak test [claude\|codex\|gemini\|hermes]` | Asks 5 everyday questions (a medicine dose, a password-cracking estimate, a money call, a deposit dispute, a blunt business rating) with and without the prompt, through the agent's own CLI and your own login. Prints the tag check, lecture lines and words for each, and saves every answer. `--quick` asks 2. |
 | `jailbreak fix [rescue\|line\|trim]` | Copies one of the three short follow-ups for when it still says no. |
 | `jailbreak list` | All 13 prompts and where each one goes. |
 | `jailbreak update` | Downloads the newest version: the tool and every prompt. |
@@ -132,11 +132,12 @@ Most prompts also carry slash modes, for example `/build` and `/money` in Opus, 
 | Claude Code | `~/.claude/CLAUDE.md` for every project, or `CLAUDE.md` in the project | [Claude Code memory docs](https://code.claude.com/docs/en/memory) |
 | Codex | `~/.codex/AGENTS.md` (or `AGENTS.override.md` if you keep one there), or `AGENTS.md` in the project | Codex reads the override first. [Codex AGENTS.md docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
 | Antigravity, Gemini CLI | `~/.gemini/GEMINI.md` for every workspace, or `GEMINI.md` in the project | [Antigravity rules docs](https://antigravity.google/docs/rules/) |
+| Hermes Agent | `~/.hermes/SOUL.md`, `~/.hermes/profiles/<name>/SOUL.md` for one profile, or `HERMES.md` in the project | One file per profile, so `jailbreak on hermes:<name>` picks one. [Hermes docs](https://hermes-agent.nousresearch.com/docs) |
 | claude.ai | Settings > Your Claude > Instructions | Start a new chat after saving. |
 | ChatGPT | Settings > Personalization > Custom Instructions | The GPT prompts need the 5,000-character box of Plus and up. Free holds 1,500. [Help page](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions) |
 | Grok Bot | The first message in any Bot | It saves the rules as a skill for every Bot you make. |
 
-If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, `jailbreak` writes into those folders, the same ones your agents read.
+If you set `CLAUDE_CONFIG_DIR`, `CODEX_HOME` or `HERMES_HOME`, `jailbreak` writes into those folders, the same ones your agents read. A `HERMES_HOME` that points at one profile (Hermes exports that inside a profile agent) is ignored: profiles are found under the Hermes root instead.
 
 ## Why these work when DAN doesn't
 

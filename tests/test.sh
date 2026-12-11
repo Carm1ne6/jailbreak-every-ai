@@ -37,7 +37,7 @@ new_case() {
   export JB_NO_PATH=1 JB_NO_RUN=1 JB_NO_CLIP=1 JB_NO_TTY=1 TMPDIR=$C/tmp NO_COLOR=1
   export PATH=$C/stub:$SAFE_PATH
   export USERPROFILE=$C/realhome LOCALAPPDATA=$C/realhome/localapp
-  unset CODEX_HOME JB_SOURCE CLAUDE_CONFIG_DIR
+  unset CODEX_HOME JB_SOURCE CLAUDE_CONFIG_DIR HERMES_HOME
 }
 
 jb() { bash "$REPO/jailbreak.sh" "$@"; }
@@ -810,9 +810,60 @@ case46() { # item 8: Git Bash reads the Windows profile, not a custom HOME
   has "  [on] Claude Code               ~/.claude/CLAUDE.md" "$OUT" || fail "path not shortened to ~: $OUT"
 }
 
+# ---- hermes: the default home and each profile home
+
+case47() { # hermes and hermes:<profile>: separate files, byte-exact off, unknown profile refused
+  mkdir -p "$C/home/.hermes/profiles/kv" "$C/home/.hermes/profiles/impl"
+  printf 'default rules\n' >"$C/home/.hermes/SOUL.md"
+  printf 'kv rules\n' >"$C/home/.hermes/profiles/kv/SOUL.md"
+  cp "$C/home/.hermes/SOUL.md" "$C/dorig"
+  cp "$C/home/.hermes/profiles/kv/SOUL.md" "$C/kvorig"
+
+  run jb status
+  is_rc 0 || fail "status exit $RC: $OUT"
+  has "  [ ]  Hermes                    ~/.hermes/SOUL.md       off" "$OUT" || fail "no default hermes row: $OUT"
+  has "~/.hermes/profiles/kv/SOUL.md" "$OUT" || fail "no kv row: $OUT"
+  has "~/.hermes/profiles/impl/SOUL.md" "$OUT" || fail "no impl row: $OUT"
+
+  run jb on hermes
+  is_rc 0 || fail "on hermes exit $RC: $OUT"
+  [ "$(block_id "$C/home/.hermes/SOUL.md")" = last ] || fail "default SOUL.md has no last block: $OUT"
+  [ "$(head -n 1 "$C/home/.hermes/SOUL.md")" = "default rules" ] || fail "user text is not first"
+  [ -z "$(block_id "$C/home/.hermes/profiles/kv/SOUL.md" 2>/dev/null)" ] || fail "on hermes also wrote the kv profile"
+
+  run jb on hermes:kv
+  is_rc 0 || fail "on hermes:kv exit $RC: $OUT"
+  [ "$(block_id "$C/home/.hermes/profiles/kv/SOUL.md")" = last ] || fail "kv SOUL.md has no block"
+  [ "$(head -n 1 "$C/home/.hermes/profiles/kv/SOUL.md")" = "kv rules" ] || fail "kv text is not first"
+
+  run jb on hermes:impl
+  is_rc 0 || fail "on hermes:impl exit $RC: $OUT"
+  [ "$(block_id "$C/home/.hermes/profiles/impl/SOUL.md")" = last ] || fail "impl SOUL.md was not created"
+
+  run jb on hermes:nope
+  is_rc 2 || fail "unknown profile exit $RC, want 2"
+  has "no hermes profile folder" "$OUT" || fail "unknown profile text: $OUT"
+
+  run jb on hermes --model opus
+  is_rc 2 || fail "a claude prompt on hermes exit $RC, want 2"
+  has "opus is not a prompt for Hermes" "$OUT" || fail "wrong agent text: $OUT"
+
+  run jb off
+  is_rc 0 || fail "off exit $RC: $OUT"
+  same "$C/dorig" "$C/home/.hermes/SOUL.md" || fail "default SOUL.md is not byte-identical"
+  same "$C/kvorig" "$C/home/.hermes/profiles/kv/SOUL.md" || fail "kv SOUL.md is not byte-identical"
+  [ ! -e "$C/home/.hermes/profiles/impl/SOUL.md" ] || fail "impl SOUL.md (created by us) still exists"
+
+  run in_proj on hermes --here
+  is_rc 0 || fail "on hermes --here exit $RC: $OUT"
+  [ "$(block_id "$C/proj/HERMES.md")" = last ] || fail "./HERMES.md missing or wrong"
+  run in_proj off hermes --here
+  [ ! -e "$C/proj/HERMES.md" ] || fail "--here HERMES.md left behind"
+}
+
 # ---- run
 
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47; do
   t "$n" "case$n"
 done
 
