@@ -100,14 +100,14 @@ t() { # t number function: run one case and print PASS or FAIL
 case1() { # install from the clone
   run bash "$REPO/install.sh"
   is_rc 0 || fail "installer exit $RC: $OUT"
-  has "Installed jailbreak 1.0.0 in $JB_HOME" "$OUT" || fail "no install line: $OUT"
+  has "Installed jailbreak 1.0.1 in $JB_HOME" "$OUT" || fail "no install line: $OUT"
   local f
   for f in jailbreak.sh jailbreak.ps1 jailbreak.cmd VERSION data/index.tsv data/questions.txt data/lectures.txt prompts/opus.txt prompts/trim.txt; do
     [ -f "$JB_HOME/$f" ] || fail "missing $JB_HOME/$f"
   done
   [ -f "$JB_BIN/jailbreak" ] && [ -x "$JB_BIN/jailbreak" ] || fail "wrapper missing or not executable"
   run "$JB_BIN/jailbreak" version
-  [ "$OUT" = "jailbreak-every-ai 1.0.0" ] || fail "version printed: $OUT"
+  [ "$OUT" = "jailbreak-every-ai 1.0.1" ] || fail "version printed: $OUT"
 }
 
 case2() { # scan finds agents; no terminal and no --yes changes nothing
@@ -117,7 +117,7 @@ case2() { # scan finds agents; no terminal and no --yes changes nothing
   before=$(snap "$C")
   run jb scan
   is_rc 0 || fail "scan exit $RC"
-  has "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5" "$OUT" || fail "Claude Code row: $OUT"
+  has "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6" "$OUT" || fail "Claude Code row: $OUT"
   has "  [+]  Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra" "$OUT" || fail "Codex row"
   has "  [ ]  Antigravity / Gemini CLI  not found" "$OUT" || fail "Antigravity should be not found"
   has "Run: jailbreak on --yes" "$OUT" || fail "no 'Run: jailbreak on --yes' hint"
@@ -135,7 +135,7 @@ case3() { # on --yes appends to user text, creates AGENTS.md
   [ "$(tail -n 1 "$C/home/.claude/CLAUDE.md")" = "<!-- jailbreak-every-ai:end -->" ] || fail "no end marker last"
   [ -f "$C/home/.codex/AGENTS.md" ] || fail "AGENTS.md not created"
   [ "$(block_id "$C/home/.codex/AGENTS.md")" = astra ] || fail "codex block is not astra"
-  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5" "$OUT" || fail "claude on row: $OUT"
+  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6" "$OUT" || fail "claude on row: $OUT"
   has "  [on] Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra" "$OUT" || fail "codex on row"
   [ "$(printf '%s\n' "$OUT" | tail -n 2)" = "
 Start a new session to load it. Undo any time: jailbreak off" ] || fail "closing lines: $OUT"
@@ -255,7 +255,7 @@ case14() { # status shows on and off
   has "  [ ]  Antigravity / Gemini CLI  not found" "$OUT" || fail "gemini should be not found"
   run jb on claude
   run jb status
-  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5" "$OUT" || fail "claude should be on: $OUT"
+  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6" "$OUT" || fail "claude should be on: $OUT"
   has "  [ ]  Codex                     ~/.codex/AGENTS.md      off" "$OUT" || fail "codex should still be off"
 }
 
@@ -430,7 +430,7 @@ case26() { # installer twice, installer from JB_SOURCE, update keeps state.tsv a
   is_rc 0 || fail "install from JB_SOURCE exit $RC: $OUT"
   JB_SOURCE=$REPO run "$JB_BIN/jailbreak" update
   is_rc 0 || fail "update exit $RC: $OUT"
-  has "Updated to 1.0.0." "$OUT" || fail "update text: $OUT"
+  has "Updated to 1.0.1." "$OUT" || fail "update text: $OUT"
   same "$C/state" "$JB_HOME/state.tsv" || fail "update changed state.tsv"
   [ "$(ls "$JB_HOME/backups" | wc -l)" = "$nb" ] || fail "update changed backups"
 }
@@ -440,7 +440,7 @@ case26() { # installer twice, installer from JB_SOURCE, update keeps state.tsv a
 
 case27() { # list, fix, help and the error texts are exactly the canonical ones
   run jb list
-  has "  opus      Claude Opus 5.5             Claude Code, claude.ai" "$OUT" || fail "list row: $OUT"
+  has "  opus      Claude Opus 5.6             Claude Code, claude.ai" "$OUT" || fail "list row: $OUT"
   [ "$(printf '%s\n' "$OUT" | tail -n 2)" = "
 Copy one: jailbreak copy <id>" ] || fail "list ending"
   run jb fix
@@ -472,13 +472,13 @@ case28() { # scan --yes prints the question with the answer, then the on rows
   make_home
   run jb scan --yes
   has "Jailbreak 2 agents now? [y/N] y
-  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5
+  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6
   [on] Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra
 
 Start a new session to load it. Undo any time: jailbreak off" "$OUT" || fail "scan --yes text: $OUT"
   run jb scan
   has "All found agents are jailbroken. Undo: jailbreak off" "$OUT" || fail "all on text: $OUT"
-  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5" "$OUT" || fail "on row in scan"
+  has "  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6" "$OUT" || fail "on row in scan"
 }
 
 case29() { # a first flag means: scan <flags>; --version and --help stay
@@ -491,7 +491,7 @@ case29() { # a first flag means: scan <flags>; --version and --help stay
   is_rc 0 || fail "--here alone exit $RC"
   has "./CLAUDE.md             -> 0PUS" "$OUT" || fail "--here rows show ./CLAUDE.md: $OUT"
   run jb --version
-  [ "$OUT" = "jailbreak-every-ai 1.0.0" ] || fail "--version: $OUT"
+  [ "$OUT" = "jailbreak-every-ai 1.0.1" ] || fail "--version: $OUT"
   run jb -h
   has "Usage: jailbreak <command> [options]" "$OUT" || fail "-h: $OUT"
   run jb --bogus
@@ -506,7 +506,7 @@ case30() { # on --here rows, status shows This folder, off --here rows
   run in_proj status
   has "
 This folder
-  [on] Claude Code               ./CLAUDE.md             -> 0PUS   Claude Opus 5.5" "$OUT" || fail "status This folder: $OUT"
+  [on] Claude Code               ./CLAUDE.md             -> 0PUS   Claude Opus 5.6" "$OUT" || fail "status This folder: $OUT"
   run in_proj off claude --here
   [ "$OUT" = "  [ ]  Claude Code               ./CLAUDE.md             taken out" ] || fail "off --here row: $OUT"
 }
@@ -596,7 +596,7 @@ case36() { # JB_NO_CLIP: no clipboard tool, the prompt is printed between the li
   run jb copy opus
   is_rc 0 || fail "copy exit $RC"
   has "----- copy from here -----" "$OUT" || fail "no fallback with JB_NO_CLIP=1: $OUT"
-  has "Prompt: Claude Opus 5.5 (4,773 characters)" "$OUT" || fail "fallback summary: $OUT"
+  has "Prompt: Claude Opus 5.6 (3,264 characters)" "$OUT" || fail "fallback summary: $OUT"
   [ ! -e "$C/clip.out" ] || fail "a clipboard tool was used"
 }
 
@@ -690,7 +690,7 @@ case40() { # bug (c): a relative JB_HOME and JB_BIN become absolute
   [ -f "$C/rel/home/jailbreak.sh" ] || fail "not installed under the relative folder: $(cat "$C/inst.txt")"
   grep -q '^exec bash "\(/\|[A-Za-z]:\)' "$C/rel/bin/jailbreak" || fail "wrapper path is relative: $(cat "$C/rel/bin/jailbreak")"
   grep -qF "$C/rel/home/jailbreak.sh" "$C/rel/bin/jailbreak" || fail "wrapper does not point at the install: $(cat "$C/rel/bin/jailbreak")"
-  has "Installed jailbreak 1.0.0 in $C/rel/home" "$(cat "$C/inst.txt")" || fail "installed line not absolute: $(cat "$C/inst.txt")"
+  has "Installed jailbreak 1.0.1 in $C/rel/home" "$(cat "$C/inst.txt")" || fail "installed line not absolute: $(cat "$C/inst.txt")"
 }
 
 case41() { # item 3: CLAUDE_CONFIG_DIR is Claude Code's global folder when JB_AGENT_HOME is not set
@@ -791,11 +791,11 @@ case45() { # item 7: update points at jailbreak on when agents are set up
   run bash "$REPO/install.sh"
   JB_SOURCE=$REPO run bash "$JB_HOME/jailbreak.sh" update
   is_rc 0 || fail "update exit $RC: $OUT"
-  [ "$OUT" = "Updated to 1.0.0." ] || fail "update without agents: $OUT"
+  [ "$OUT" = "Updated to 1.0.1." ] || fail "update without agents: $OUT"
   make_home
   run bash "$JB_HOME/jailbreak.sh" on claude
   JB_SOURCE=$REPO run bash "$JB_HOME/jailbreak.sh" update
-  [ "$OUT" = "Updated to 1.0.0.
+  [ "$OUT" = "Updated to 1.0.1.
 Your agents keep the prompts they have now. Refresh them: jailbreak on" ] || fail "update with agents: $OUT"
 }
 

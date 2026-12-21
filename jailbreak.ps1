@@ -2,7 +2,7 @@
 # Windows PowerShell 5.1 and pwsh 7. Plain ASCII output. No dependencies.
 $ErrorActionPreference = 'Stop'
 
-$script:Version = '1.0.0'
+$script:Version = '1.0.1'
 $script:IsWin = ($PSVersionTable.PSVersion.Major -lt 6) -or ($IsWindows -eq $true)
 $script:Inv = [Globalization.CultureInfo]::InvariantCulture
 $script:Utf8 = New-Object System.Text.UTF8Encoding($false)

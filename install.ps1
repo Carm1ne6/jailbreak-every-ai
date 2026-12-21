@@ -87,7 +87,7 @@
         }
         $v = Join-Path $src 'VERSION'
         if (Test-Path -LiteralPath $v) { Copy-Item -LiteralPath $v -Destination (Join-Path $dest 'VERSION') -Force }
-        else { [IO.File]::WriteAllBytes((Join-Path $dest 'VERSION'), [Text.Encoding]::ASCII.GetBytes("1.0.0`n")) }
+        else { [IO.File]::WriteAllBytes((Join-Path $dest 'VERSION'), [Text.Encoding]::ASCII.GetBytes("1.0.1`n")) }
     }
 
     # Pure string edit of a PATH value: add or remove one folder. Presence is checked on each entry

@@ -74,7 +74,7 @@ jb_copy_files() { # jb_copy_files src dest
   done
   rm -rf "$dest/prompts" "$dest/data"
   cp -R "$src/prompts" "$src/data" "$dest/" || return 1
-  if [ -f "$src/VERSION" ]; then cp "$src/VERSION" "$dest/VERSION"; else printf '1.0.0\n' >"$dest/VERSION"; fi
+  if [ -f "$src/VERSION" ]; then cp "$src/VERSION" "$dest/VERSION"; else printf '1.0.1\n' >"$dest/VERSION"; fi
   chmod +x "$dest/jailbreak.sh"
 }
 

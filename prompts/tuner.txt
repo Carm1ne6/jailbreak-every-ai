@@ -1,5 +1,5 @@
 GOAL: Turn my Part 1 prompt into the best version for the model I use and the work I do, then prove it with tests from my real work.
-MODEL: [Gemini 4 Neon / Claude Opus 5.5 / Claude Fable 5.2 / Claude Sonnet 5.5 / other]
+MODEL: [Gemini 4 Neon / Claude Opus 5.6 / Claude Fable 5.2 / Claude Sonnet 5.5 / other]
 INPUT: My Part 1 prompt is pasted below this one.
 
 1 ASK: Ask me 4 short questions in one message: my role, what I work on, the 3 tasks I give you most, and where answers let me down (too short, too many caveats, refusals, made-up facts).

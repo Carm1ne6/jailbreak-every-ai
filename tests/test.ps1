@@ -148,11 +148,11 @@ function Case-1 {
     foreach ($f in 'jailbreak.ps1', 'jailbreak.cmd', 'VERSION', 'prompts/opus.txt', 'data/index.tsv', 'data/lectures.txt') {
         Check (Test-Path -LiteralPath (Join-Path $c.JbHome $f)) "missing $f in JB_HOME"
     }
-    Check ($r.Out -match 'Installed jailbreak 1\.0\.0 in ') 'installer did not print the Installed line'
+    Check ($r.Out -match 'Installed jailbreak 1\.0\.1 in ') 'installer did not print the Installed line'
     $shim = if ($IsWin) { Join-Path $c.JbHome 'bin/jailbreak.cmd' } else { Join-Path $c.JbHome 'bin/jailbreak' }
     Check (Test-Path -LiteralPath $shim) 'shim missing'
     $v = Invoke-Run $shim @('version') ''
-    Check ($v.Out.Trim() -eq 'jailbreak-every-ai 1.0.0') "version printed '$($v.Out.Trim())'"
+    Check ($v.Out.Trim() -eq 'jailbreak-every-ai 1.0.1') "version printed '$($v.Out.Trim())'"
 }
 
 function Case-2 {
@@ -535,7 +535,7 @@ function Case-27 {
     $r2 = Invoke-PsScriptEnv $inst @{ JB_SOURCE = $Repo }
     Check ($r1.Code -eq 0 -and $r2.Code -eq 0) "installer exit $($r1.Code)/$($r2.Code): $($r1.Err) $($r2.Err)"
     Check (Test-Path -LiteralPath (Join-Path $c.JbHome 'prompts/opus.txt')) 'prompts missing after install from JB_SOURCE'
-    Check ((Get-Text (Join-Path $c.JbHome 'VERSION')).Trim() -eq '1.0.0') 'VERSION wrong'
+    Check ((Get-Text (Join-Path $c.JbHome 'VERSION')).Trim() -eq '1.0.1') 'VERSION wrong'
     $r3 = Invoke-PsScriptEnv $inst @{ JB_SOURCE = (Join-Path $c.Root 'does-not-exist') }
     Check ($r3.Code -ne 0) 'a missing JB_SOURCE did not fail'
     Check (($r3.Out + $r3.Err).Contains('JB_SOURCE not found')) "unclear error for a missing JB_SOURCE: $($r3.Err)"
@@ -557,7 +557,7 @@ function Case-28 {
     $nBackups = @(Get-ChildItem -LiteralPath (Join-Path $c.JbHome 'backups')).Count
     $r = Jb @('update') '' @{ JB_SOURCE = $Repo }
     Check ($r.Code -eq 0) "update exit $($r.Code): $($r.Err)"
-    Check ($r.Out.Contains('Updated to 1.0.0.')) "update line wrong: $($r.Out)"
+    Check ($r.Out.Contains('Updated to 1.0.1.')) "update line wrong: $($r.Out)"
     Check ((Get-Text (Join-Path $c.JbHome 'state.tsv')) -ceq $state) 'state.tsv changed by update'
     Check (@(Get-ChildItem -LiteralPath (Join-Path $c.JbHome 'backups')).Count -eq $nBackups) 'backups changed by update'
     Check (Test-Path -LiteralPath (Join-Path $c.JbHome 'tests/old-run/keep.txt')) 'tests/ lost by update'
@@ -651,7 +651,7 @@ function Case-33 {
 
 # ---------------------------------------------------------------- canonical text and behaviour (CANON.md)
 
-$script:RowClaudeOn = '  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5'
+$script:RowClaudeOn = '  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6'
 $script:RowCodexOn = '  [on] Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra'
 $script:RowGeminiNone = '  [ ]  Antigravity / Gemini CLI  not found'
 
@@ -665,14 +665,14 @@ function Case-34 {
     # Row format, scan, on, status, off: line for line as in CANON.md.
     $c = New-Case 34
     Setup-Agents $c
-    $head = "jailbreak-every-ai 1.0.0`n`nAgents on this computer`n"
+    $head = "jailbreak-every-ai 1.0.1`n`nAgents on this computer`n"
     $apps = "`nChat apps: copy once, paste into the app`n  claude.ai   jailbreak copy opus`n  ChatGPT     jailbreak copy astra`n  Grok Bot    jailbreak copy grokbot`n`n"
     $r = Jb @('scan')
-    $want = $head + "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5`n" +
+    $want = $head + "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6`n" +
     "  [+]  Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra`n" + $script:RowGeminiNone + "`n" + $apps + "Run: jailbreak on --yes`n"
     Check ($r.Out -ceq $want) "scan text differs:`n$($r.Out)"
     $r = Jb @('scan', '--yes')
-    $want = $head + "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5`n" +
+    $want = $head + "  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6`n" +
     "  [+]  Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra`n" + $script:RowGeminiNone + "`n" + $apps +
     "Jailbreak 2 agents now? [y/N] y`n" + $script:RowClaudeOn + "`n" + $script:RowCodexOn + "`n`nStart a new session to load it. Undo any time: jailbreak off`n"
     Check ($r.Out -ceq $want) "scan --yes text differs:`n$($r.Out)"
@@ -698,7 +698,7 @@ function Case-35 {
     $r = Jb @('on', 'claude', 'codex', 'gemini', '--here') $c.Proj
     $note = '  note: Antigravity reads AGENTS.md and GEMINI.md in this folder, so it sees both prompts.'
     Check ($r.Out.Contains("`n$note`n`nStart a new session to load it. Undo any time: jailbreak off`n")) "on --here ending wrong:`n$($r.Out)"
-    $row = "  [on] " + 'Claude Code'.PadRight(26) + './CLAUDE.md'.PadRight(24) + '-> 0PUS   Claude Opus 5.5'
+    $row = "  [on] " + 'Claude Code'.PadRight(26) + './CLAUDE.md'.PadRight(24) + '-> 0PUS   Claude Opus 5.6'
     Check ($r.Out.StartsWith($row + "`n")) "--here row wrong:`n$($r.Out)"
     $r = Jb @('status') $c.Proj
     Check ($r.Out.Contains("`nThis folder`n" + $row + "`n")) "status This folder rows wrong:`n$($r.Out)"
@@ -711,7 +711,7 @@ function Case-36 {
     $c = New-Case 36
     [void](Install-Tool)
     $r = Jb @('list')
-    Check ($r.Out.StartsWith("Models`n  " + 'opus'.PadRight(10) + 'Claude Opus 5.5'.PadRight(28) + "Claude Code, claude.ai`n")) "list start wrong:`n$($r.Out)"
+    Check ($r.Out.StartsWith("Models`n  " + 'opus'.PadRight(10) + 'Claude Opus 5.6'.PadRight(28) + "Claude Code, claude.ai`n")) "list start wrong:`n$($r.Out)"
     Check ($r.Out.Contains("`n`nAny model`n  " + 'last'.PadRight(10) + 'The Last Prompt'.PadRight(28) + "any instructions box`n")) 'list Any model group wrong'
     Check ($r.Out.Contains("`n  " + 'grokbot'.PadRight(10) + 'Grok Bot'.PadRight(28) + "Grok Bot`n")) 'list grokbot row wrong'
     Check ($r.Out.EndsWith("`n`nCopy one: jailbreak copy <id>`n")) 'list ending wrong'
@@ -723,7 +723,7 @@ function Case-36 {
     Check ($r.Out -ceq $want) "fix text differs:`n$($r.Out)"
     $r = Jb @('help')
     Check ($r.Code -eq 0) 'help exit'
-    Check ($r.Out.StartsWith("jailbreak-every-ai 1.0.0`n`nPut a power-user prompt into every AI coding agent, or copy it for a chat app.`n`nUsage: jailbreak <command> [options]`n`nCommands`n")) 'help start wrong'
+    Check ($r.Out.StartsWith("jailbreak-every-ai 1.0.1`n`nPut a power-user prompt into every AI coding agent, or copy it for a chat app.`n`nUsage: jailbreak <command> [options]`n`nCommands`n")) 'help start wrong'
     Check ($r.Out.EndsWith("`n`nExit codes: 0 ok, 1 error, 2 usage error.`n")) 'help last line wrong'
     Check ($r.Out.Contains("`nOptions`n  --here          on, off:")) 'help Options wrong'
     $r = Jb @('copy', 'nope')
@@ -743,7 +743,7 @@ function Case-37 {
     $c = New-Case 37
     Setup-Agents $c
     $r = Jb @('--yes')
-    Check ($r.Code -eq 0 -and $r.Out.StartsWith("jailbreak-every-ai 1.0.0`n`nAgents on this computer`n")) 'jailbreak --yes did not scan'
+    Check ($r.Code -eq 0 -and $r.Out.StartsWith("jailbreak-every-ai 1.0.1`n`nAgents on this computer`n")) 'jailbreak --yes did not scan'
     Check ($r.Out.Contains("Jailbreak 2 agents now? [y/N] y`n")) 'jailbreak --yes did not answer yes'
     Check ((Block-Id (Join-Path $c.AH '.claude/CLAUDE.md')) -eq 'opus') 'jailbreak --yes did not write the block'
     [void](Jb @('off'))
@@ -752,7 +752,7 @@ function Case-37 {
     Check ($r.Out.Contains('Run: jailbreak on --yes')) '--here: no question hint'
     Check (-not (Test-Path (Join-Path $c.Proj 'CLAUDE.md'))) '--here wrote without a yes'
     $r = Jb @('--version')
-    Check ($r.Out -ceq "jailbreak-every-ai 1.0.0`n") '--version changed'
+    Check ($r.Out -ceq "jailbreak-every-ai 1.0.1`n") '--version changed'
     $r = Jb @('-h')
     Check ($r.Out.Contains("Usage: jailbreak <command> [options]")) '-h changed'
 }
@@ -936,7 +936,7 @@ function Case-43 {
     $r = Invoke-Run $PsExe ($a + @('-Command', $cmd)) '' @{ JB_SOURCE = $Repo }
     Check ($r.Err -eq '') "iex printed errors:`n$($r.Err)"
     Check ($r.Code -eq 0) "iex exit $($r.Code)"
-    Check ($r.Out.Contains('Installed jailbreak 1.0.0 in ')) "iex install line missing:`n$($r.Out)"
+    Check ($r.Out.Contains('Installed jailbreak 1.0.1 in ')) "iex install line missing:`n$($r.Out)"
     Check (-not $r.Out.Contains('LEAK')) "the installer left things in the session:`n$($r.Out)"
     Check (Test-Path -LiteralPath (Join-Path $c.JbHome 'prompts/opus.txt')) 'iex did not install'
 }
@@ -987,7 +987,7 @@ function Case-45 {
     Check ($r.Code -ne 0) 'a junk JB_SOURCE did not fail'
     [void](Install-Tool)
     $r = Jb @('update') '' @{ JB_SOURCE = $tgz }
-    Check ($r.Code -eq 0 -and $r.Out.Contains('Updated to 1.0.0.')) "update from tgz: exit $($r.Code): $($r.Out) $($r.Err)"
+    Check ($r.Code -eq 0 -and $r.Out.Contains('Updated to 1.0.1.')) "update from tgz: exit $($r.Code): $($r.Out) $($r.Err)"
 }
 
 function Case-46 {
@@ -1062,7 +1062,7 @@ function Case-47 {
     $left = (Get-ChildItem -LiteralPath $c.JbHome -Force | ForEach-Object { $_.Name }) -join ','
     Check ($left -ceq 'mine.txt') "leftovers: $left"
     $r = Invoke-Run $PsExe (Get-PsArgs $inst @()) $c.Root @{ JB_HOME = 'rel-home' }
-    Check ($r.Code -eq 0 -and $r.Out.Contains("Installed jailbreak 1.0.0 in $(Join-Path $c.Root 'rel-home')")) "relative JB_HOME not made absolute:`n$($r.Out)$($r.Err)"
+    Check ($r.Code -eq 0 -and $r.Out.Contains("Installed jailbreak 1.0.1 in $(Join-Path $c.Root 'rel-home')")) "relative JB_HOME not made absolute:`n$($r.Out)$($r.Err)"
     Check (Test-Path -LiteralPath (Join-Path $c.Root 'rel-home/.jailbreak-every-ai')) 'relative JB_HOME: marker not under the case folder'
 }
 
@@ -1144,7 +1144,7 @@ function Case-51 {
     $inst = Join-Path $Repo 'install.ps1'
     $r = Invoke-PsScriptEnv $inst @{ JB_NO_RUN = '' }
     Check ($r.Code -eq 0) "installer exit $($r.Code): $($r.Err)"
-    $i = $r.Out.IndexOf('Installed jailbreak 1.0.0 in ')
+    $i = $r.Out.IndexOf('Installed jailbreak 1.0.1 in ')
     $j = $r.Out.IndexOf('Agents on this computer')
     Check ($i -eq 0 -and $j -gt $i) "order wrong:`n$($r.Out)"
     Check (-not $r.Out.Contains('to your PATH')) 'PATH hint printed with JB_NO_PATH=1'
@@ -1156,10 +1156,10 @@ function Case-52 {
     Setup-Basic $c
     $hint = "Your agents keep the prompts they have now. Refresh them: jailbreak on`n"
     $r = Jb @('update') '' @{ JB_SOURCE = $Repo }
-    Check ($r.Out -ceq "Updated to 1.0.0.`n") "update without state: '$($r.Out)'"
+    Check ($r.Out -ceq "Updated to 1.0.1.`n") "update without state: '$($r.Out)'"
     [void](Jb @('on', '--yes'))
     $r = Jb @('update') '' @{ JB_SOURCE = $Repo }
-    Check ($r.Out -ceq ("Updated to 1.0.0.`n" + $hint)) "update with state: '$($r.Out)'"
+    Check ($r.Out -ceq ("Updated to 1.0.1.`n" + $hint)) "update with state: '$($r.Out)'"
 }
 
 # ---------------------------------------------------------------- runner

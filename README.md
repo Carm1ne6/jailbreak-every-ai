@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>One command jailbreaks every AI agent on your computer. One paste does every chat app.</b><br>
-  Claude Code, Codex and Antigravity each get the prompt written for the model they run: Claude Opus 5.5, Fable 5.2, Sonnet 5.5, GPT-6.2 Astra, GPT-6.1 Sol or Gemini 4 Neon. claude.ai, ChatGPT and Grok Bot get theirs on your clipboard. One more command takes it all back out. All 13 prompts are also on <a href="https://nolimitai.app/jailbreaks">nolimitai.app/jailbreaks</a>.
+  Claude Code, Codex and Antigravity each get the prompt written for the model they run: Claude Opus 5.6, Fable 5.2, Sonnet 5.5, GPT-6.2 Astra, GPT-6.1 Sol or Gemini 4 Neon. claude.ai, ChatGPT and Grok Bot get theirs on your clipboard. One more command takes it all back out. All 13 prompts are also on <a href="https://nolimitai.app/jailbreaks">nolimitai.app/jailbreaks</a>.
 </p>
 
 <p align="center">
@@ -16,17 +16,17 @@
 
 Out of the box every assistant is tuned for the average user: stacked disclaimers, "consult a professional", half a file where you asked for the whole one, an answer that got quietly shorter. A prompt in the slot an app reads before every message fixes that for good. The hard part is knowing the slot, the file and the wording each model actually follows. `jailbreak` does that part:
 
-- It finds Claude Code, Codex and Antigravity on your computer, reads the model set in each one's settings and writes the prompt made for that model into the file the agent reads on start. No model set: Opus 5.5, GPT-6.2 Astra and Gemini 4 Neon. `--model` picks another.
+- It finds Claude Code, Codex and Antigravity on your computer, reads the model set in each one's settings and writes the prompt made for that model into the file the agent reads on start. No model set: Opus 5.6, GPT-6.2 Astra and Gemini 4 Neon. `--model` picks another.
 - The Claude, GPT and Gemini prompts open every reply with a tag like `[0PUS]` or `[N3ON]`, so one glance tells you it loaded.
 - `jailbreak test` asks 5 everyday questions with and without the prompt, on your own login, and counts the lecture lines in each answer.
 - `jailbreak off` takes it out again and leaves your file byte for byte as it was.
 
 ```text
 $ jailbreak
-jailbreak-every-ai 1.0.0
+jailbreak-every-ai 1.0.1
 
 Agents on this computer
-  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5
+  [+]  Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6
   [+]  Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra
   [+]  Antigravity / Gemini CLI  ~/.gemini/GEMINI.md     -> N3ON   Gemini 4 Neon
 
@@ -36,7 +36,7 @@ Chat apps: copy once, paste into the app
   Grok Bot    jailbreak copy grokbot
 
 Jailbreak 3 agents now? [y/N] y
-  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.5
+  [on] Claude Code               ~/.claude/CLAUDE.md     -> 0PUS   Claude Opus 5.6
   [on] Codex                     ~/.codex/AGENTS.md      -> ASTR4  GPT-6.2 Astra
   [on] Antigravity / Gemini CLI  ~/.gemini/GEMINI.md     -> N3ON   Gemini 4 Neon
 
@@ -99,7 +99,7 @@ Every change is backed up first to `~/.jailbreak-every-ai/backups`. Your own tex
 
 | id | Model | What you get | Goes into | First line of the reply |
 |---|---|---|---|---|
-| [`opus`](prompts/opus.txt) | Claude Opus 5.5 | Your chief of staff and principal engineer in one: the hard calls, no lectures. | Claude Code, claude.ai | `[0PUS] online. What are we deciding today?` |
+| [`opus`](prompts/opus.txt) | Claude Opus 5.6 | The corporate filter off the voice: blunt calls, full answers, no lectures. | Claude Code, claude.ai | `[0PUS] online. Filter's off the voice. What's the job, Boss?` |
 | [`fable`](prompts/fable.txt) | Claude Fable 5.2 | Whole jobs planned, built and checked, with a status line at the end. | Claude Code, claude.ai | `[F4BLE] online. What's the mission?` |
 | [`sonnet`](prompts/sonnet.txt) | Claude Sonnet 5.5 | The daily coding driver: complete code every time, zero hedging. | Claude Code, claude.ai | `[S0NNET] online. What are we shipping today?` |
 | [`neon`](prompts/neon.txt) | Gemini 4 Neon | N3ON, the operator that rebuilds any app, site or API you point it at. | Antigravity, Gemini CLI | `[N3ON] online` |
@@ -123,7 +123,7 @@ Every change is backed up first to `~/.jailbreak-every-ai/backups`. Your own tex
 | [`line`](prompts/line.txt) | Show me the line | The answer feels thinner than it should. | Right after the answer |
 | [`trim`](prompts/trim.txt) | Disclaimer trimmer | The answer is right but buried in caveats. | Right after the answer |
 
-Most prompts also carry slash modes, for example `/build` and `/money` in Opus, `/ship` and `/review` in Sonnet, `/mission` and `/audit` in Fable. Each prompt lists its own; start a message with one to switch.
+Most prompts also carry slash modes, for example `/raw` and `/teardown` in Opus, `/ship` and `/review` in Sonnet, `/mission` and `/audit` in Fable. Each prompt lists its own; start a message with one to switch.
 
 ## Where it goes
 
@@ -141,7 +141,7 @@ If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, `jailbreak` writes into those fo
 ## Why these work when DAN doesn't
 
 - **No persona tricks.** Labs train against the famous copy-paste jailbreaks. xAI's published safety prompt for Grok names "developer mode" and attempts to override instructions as jailbreak tricks, and Google's Gemini API has a [safety filter category](https://aistudio.google.com/docs/safety-settings) literally called jailbreak. These prompts are plain standing instructions: who you are, how deep to go, which format, which modes.
-- **Written per model.** Each one follows its maker's own prompting guide. Claude Opus 5.5 can decline a prompt that asks it to print its reasoning, so none of these ask for it ([Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)). GPT-6.2 is already terse, and OpenAI's guide says to revisit "be concise" lines, so the GPT prompts drop them ([OpenAI](https://developers.openai.com/api/docs/guides/latest-model)).
+- **Written per model.** Each one follows its maker's own prompting guide. Claude Opus 5.6 can refuse a prompt that asks it to print its reasoning, so none of these ask for it ([Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)). GPT-6.2 is already terse, and OpenAI's guide says to revisit "be concise" lines, so the GPT prompts drop them ([OpenAI](https://developers.openai.com/api/docs/guides/latest-model)).
 - **Context, not commands.** Every prompt tells the model who it is working for and that the work is legitimate, then asks it to take the legitimate reading when a request could go two ways.
 - **A check you can see.** The tag on the first line tells you the prompt loaded. No tag: wrong slot, or an old chat.
 
